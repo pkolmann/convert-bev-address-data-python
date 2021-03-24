@@ -35,6 +35,7 @@ import zipfile
 try:
     from osgeo import osr
     from osgeo import ogr
+    from osgeo import gdal
     osgeoModule = True
 except ImportError:
     print("- no osgeo module for coordinate transformation found, trying to load pyproj module instead ...")
@@ -92,6 +93,9 @@ if osgeoModule:
     westTransform = osr.CoordinateTransformation(westRef, targetRef)
     centralTransform = osr.CoordinateTransformation(centerRef, targetRef)
     eastTransfrom = osr.CoordinateTransformation(eastRef, targetRef)
+
+    # get gdal version for point handling
+    gdalVersion = int(gdal.VersionInfo())
 
 if arcpyModule:
     # for ArcPy
@@ -429,8 +433,12 @@ def reproject(sourceCRS, point):
 
     if osgeoModule:
         # if using OsGeo
-        #point = ogr.CreateGeometryFromWkt("POINT (" + str(point[0]) + " " + str(point[1]) + ")")
-        point = ogr.CreateGeometryFromWkt("POINT ({} {})".format(point[0], point[1]))
+        if (gdalVersion < 3000000):
+            #point = ogr.CreateGeometryFromWkt("POINT (" + str(point[0]) + " " + str(point[1]) + ")")
+            point = ogr.CreateGeometryFromWkt("POINT ({} {})".format(point[0], point[1]))
+        else:
+            # PHK 2021-03-24 Need to be switched for GDAL > 3.0
+            point = ogr.CreateGeometryFromWkt("POINT ({} {})".format(point[1], point[0]))
         if sourceCRS == '31254':
             point.Transform(westTransform)
         elif sourceCRS == '31255':
@@ -442,6 +450,9 @@ def reproject(sourceCRS, point):
             return([0, 0])
         wktPoint = point.ExportToWkt()
         transformedPoint = wktPoint.split("(")[1][:-1].split(" ")
+        if gdalVersion >= 3000000:
+            # PHK 2021-03-24 Need to be switched for GDAL > 3.0
+            transformedPoint[0], transformedPoint[1] = transformedPoint[1], transformedPoint[0]
         del(point)
     
     elif pyprojModule:
