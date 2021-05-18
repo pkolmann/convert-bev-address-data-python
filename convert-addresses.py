@@ -519,11 +519,26 @@ def build_sub_housenumber(hausnrzahl3, hausnrbuchstabe3, hausnrverbindung2, haus
     compiledHausNr = ""
     if hausnrbuchstabe3 != "": hausnr3 += hausnrbuchstabe3
     if hausnrbuchstabe4 != "": hausnr4 += hausnrbuchstabe4
-    # ignore hausnrverbindung2
-    if hausnrverbindung3 in ["", "-", "/"]:
-        compiledHausNr = hausnr3 + hausnrverbindung3 + hausnr4
-    else:
-        compiledHausNr = hausnr3 +" "+ hausnrverbindung3 +" "+ hausnr4
+    if hausnr3 != "":
+        if hausnrverbindung2 in ["-", "/"]:
+            compiledHausNr += hausnrverbindung2
+        else:
+            if hausnrverbindung2 != "":
+                compiledHausNr += " "+hausnrverbindung2+" "
+            else:
+                compiledHausNr += " "
+        compiledHausNr += hausnr3
+
+    if hausnr4 != "":
+        if hausnrverbindung3 in ["-", "/"]:
+            compiledHausNr += hausnrverbindung3
+        else:
+            if hausnrverbindung2 != "":
+                compiledHausNr += " "+ hausnrverbindung3 +" "
+            else:
+                compiledHausNr += " "
+        compiledHausNr += hausnr4
+
     return compiledHausNr
 
 
