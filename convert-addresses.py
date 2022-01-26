@@ -544,7 +544,7 @@ def build_sub_housenumber(hausnrzahl3, hausnrbuchstabe3, hausnrverbindung2, haus
 
 def preparations():
     """check for necessary files and issue downloads when necessary"""
-    csv_files = ["STRASSE.csv", "GEMEINDE.csv", "ADRESSE.csv", "GEBAEUDE.csv", "ORTSCHAFT.csv"]
+    csv_files = ["STRASSE.csv", "GEMEINDE.csv", "ADRESSE.csv", "GEBAEUDE.csv", "GEBAEUDE_FUNKTION.csv", "ORTSCHAFT.csv"]
     if not all(os.path.isfile(csv) for csv in csv_files):
         # ckeck if the packed version exists
         if not os.path.isfile('Adresse-Relationale_Tabellen_Stichtagsdaten.zip'):
@@ -572,7 +572,7 @@ if __name__ == '__main__':
         print("There was an error")
         quit()
 
-    output_header_row = ['gemeinde', 'ortschaft', 'plz', 'strasse', 'strassenzusatz', 'hausnrtext', 'hausnummer', 'hausname', 'haus_x', 'haus_y', 'gkz', 'adress_x', 'adress_y', 'subadresse', 'haus_bez', 'adrcd', 'subcd', 'okz', 'strassenname_mehrdeutig', 'hauseigenschaft']
+    output_header_row = ['gemeinde', 'ortschaft', 'plz', 'strasse', 'strassenzusatz', 'hausnrtext', 'hausnummer', 'hausname', 'haus_x', 'haus_y', 'gkz', 'adress_x', 'adress_y', 'subadresse', 'haus_bez', 'adrcd', 'subcd', 'okz', 'strassenname_mehrdeutig', 'hauseigenschaft', 'hausfunktion']
     if args.sort != None:
         for s in args.sort.split(","):
             if s not in output_header_row:
@@ -635,6 +635,7 @@ if __name__ == '__main__':
     with ProgressBar("processing addresses ...") as pb:
         addresses = {}
         buildings = {}
+        buildingsFunction = {}
         for i, reader_row in enumerate(addressReader):
             current_percentage = float(i) / total_addresses * 100
             pb.update(current_percentage)
@@ -689,6 +690,7 @@ if __name__ == '__main__':
                 }
                 addresses[address_id] = address
                 buildings[address_id] = []
+                buildingsFunction[address_id] = {}
             except KeyError:
                 # ignore incomplete input files
                 pass
@@ -730,6 +732,24 @@ if __name__ == '__main__':
                 building_info.append(buildingrow["SUBCD"])
                 building_info.append(buildingrow["EIGENSCHAFT"])
                 buildings[address_id].append(building_info)
+
+    try:
+        buildingFunctionReader = csv.DictReader(open('GEBAEUDE_FUNKTION.csv', 'r', encoding='UTF-8-sig'), delimiter=';', quotechar='"')
+    except IOError:
+        print("\n##### ERROR ##### \nThe file 'GEBAEUDE_FUNKTION.csv' was not found. Please download and unpack the BEV Address data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL")
+        quit()
+    # get the total file size for status output
+    total_buildingFunctions = sum(1 for row in open('GEBAEUDE_FUNKTION.csv', 'r'))
+    with ProgressBar("processing buildings_function ...") as pb:
+        for i, buildingFunctionrow in enumerate(buildingFunctionReader):
+            current_percentage = float(i) / total_buildingFunctions * 100
+            pb.update(current_percentage)
+            address_id = buildingFunctionrow["ADRCD"]
+            if address_id in buildingsFunction:
+                if not buildingFunctionrow["SUBCD"] in buildingsFunction[address_id]:
+                    buildingsFunction[address_id][buildingFunctionrow["SUBCD"]] = []
+                if not buildingFunctionrow["OBJFUNKTKENNZIFFER"] in buildingsFunction[address_id][buildingFunctionrow["SUBCD"]]:
+                    buildingsFunction[address_id][buildingFunctionrow["SUBCD"]].append(buildingFunctionrow["OBJFUNKTKENNZIFFER"])
 
     if args.sort != None:
         print("\nsorting output ...")
@@ -810,6 +830,10 @@ if __name__ == '__main__':
                 row["haus_bez"] = building_info[3]
                 row["subcd"] = building_info[4]
                 row["hauseigenschaft"] = building_info[5]
+                row["hausfunktion"] = ''
+                if building_info[4] in buildingsFunction[row["adrcd"]]:
+                    buildingsFunction[row["adrcd"]][building_info[4]].sort()
+                    row["hausfunktion"] = ','.join(buildingsFunction[row["adrcd"]][building_info[4]])
                 if args.debug:
                     tmp = row["hausnummer"]
                     row["hausnummer"] += " (G%d)" % int(row["subcd"])
