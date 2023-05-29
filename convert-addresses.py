@@ -54,6 +54,8 @@ except ImportError:
 
 # command line arguments are evaluated
 parser = argparse.ArgumentParser(prog='python3 convert-addresses.py')
+parser.add_argument('-url', default=None, dest='url',
+                    help='Specify the BEV Adressdata file URL.')
 parser.add_argument('-epsg', type=int, default=3035, dest='epsg',
                     help='Specify the EPSG code of the coordinate  system used for the results. If none is given, this value defaults to EPSG:3035')
 parser.add_argument('-sort', default=None, dest='sort',
@@ -410,7 +412,8 @@ class ProgressBar():
         self.update(100)
         sys.stdout.write("\n")
 
-def download_data():
+def download_data(addressdataUrl):
+    print("addressdataUrl: "+addressdataUrl)
     """This function downloads the address data from BEV and displays its terms
     of usage"""
     print("function downloads the address data from BEV\n");
@@ -418,9 +421,8 @@ def download_data():
     if not requestsModule:
         print("source data missing and download is deactivated")
         quit()
-    addressdataUrl = "https://www.bev.gv.at/pls/portal/docs/PAGE/BEV_PORTAL_CONTENT_ALLGEMEIN/0200_PRODUKTE/UNENTGELTLICHE_PRODUKTE_DES_BEV/Adresse-Relationale_Tabellen_Stichtagsdaten.zip";
     response = requests.get(addressdataUrl, stream=True)
-    with open(addressdataUrl.split('/')[-1], 'wb') as handle, ProgressBar("downloading address data from BEV") as pb:
+    with open('Adresse-Relationale_Tabellen_Stichtagsdaten.zip', 'wb') as handle, ProgressBar("downloading address data from BEV") as pb:
         for i, data in enumerate(response.iter_content(chunk_size=1000000)):
             handle.write(data)
             current_percentage = i * 1.3
@@ -542,14 +544,14 @@ def build_sub_housenumber(hausnrzahl3, hausnrbuchstabe3, hausnrverbindung2, haus
     return compiledHausNr
 
 
-def preparations():
+def preparations(addressdataUrl):
     """check for necessary files and issue downloads when necessary"""
     csv_files = ["STRASSE.csv", "GEMEINDE.csv", "ADRESSE.csv", "GEBAEUDE.csv", "GEBAEUDE_FUNKTION.csv", "ORTSCHAFT.csv"]
     if not all(os.path.isfile(csv) for csv in csv_files):
         # ckeck if the packed version exists
         if not os.path.isfile('Adresse-Relationale_Tabellen_Stichtagsdaten.zip'):
             # if not, download it
-            download_data()
+            download_data(addressdataUrl)
         with zipfile.ZipFile('Adresse-Relationale_Tabellen_Stichtagsdaten.zip', 'r') as myzip:
             for csv in csv_files:
                 print("extracting %s" % csv)
@@ -568,7 +570,7 @@ if __name__ == '__main__':
     print(info)
     print('#' * 40 + '\n')
     
-    if not preparations() == True:
+    if not preparations(args.url) == True:
         print("There was an error")
         quit()
 
