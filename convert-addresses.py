@@ -574,7 +574,7 @@ if __name__ == '__main__':
         print("There was an error")
         quit()
 
-    output_header_row = ['gkz', 'gemeinde', 'ortschaft', 'plz', 'strasse', 'strassenzusatz', 'hausnrtext', 'hausnummer', 'hausname', 'haus_x', 'haus_y', 'gkz', 'adress_x', 'adress_y', 'subadresse', 'haus_bez', 'adrcd', 'subcd', 'okz', 'strassenname_mehrdeutig', 'hauseigenschaft', 'hausfunktion']
+    output_header_row = ['gemeinde', 'ortschaft', 'plz', 'strasse', 'strassenzusatz', 'hausnrtext', 'hausnummer', 'hausname', 'haus_x', 'haus_y', 'gkz', 'adress_x', 'adress_y', 'subadresse', 'haus_bez', 'adrcd', 'subcd', 'okz', 'strassenname_mehrdeutig', 'hauseigenschaft', 'hausfunktion']
     if args.sort != None:
         for s in args.sort.split(","):
             if s not in output_header_row:
