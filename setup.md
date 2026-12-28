@@ -34,7 +34,8 @@ Open the PostgreSQL administration shell:
 sudo -u postgres psql
 ```
 
-Create separate accounts for data import and read-only access. Replace the example passwords before running these commands:
+Create separate accounts for data import and read-only access. Replace the example passwords before running these
+commands:
 
 ```sql
 CREATE USER bev WITH ENCRYPTED PASSWORD 'replace-with-import-password';
@@ -111,7 +112,9 @@ python3 convert-addresses.py -epsg 3035
 
 The default projection is EPSG:3035. EPSG:4326 is WGS84 latitude/longitude.
 
-If a downloaded archive or extracted source file is stale, refresh it by replacing or removing the appropriate local file and running the script again. Keep `*.csv` and `*.zip` files in the repository root because that is where the script looks for them.
+If a downloaded archive or extracted source file is stale, refresh it by replacing or removing the appropriate local
+file and running the script again. Keep `*.csv` and `*.zip` files in the repository root because that is where the
+script looks for them.
 
 ### Optional conversion modes
 
@@ -143,7 +146,8 @@ python3 convert-addresses.py --help
 
 ## 4. Import into a database
 
-The following commands assume that `bev-reverse-geocoder` is checked out separately and that its import scripts are available.
+The following commands assume that `bev-reverse-geocoder` is checked out separately and that its import scripts are
+available.
 
 On a new installation, first create the tables from the `bev-reverse-geocoder/scripts` directory:
 
@@ -151,7 +155,8 @@ On a new installation, first create the tables from the `bev-reverse-geocoder/sc
 sudo -u postgres psql -v ON_ERROR_STOP=1 -f create-tables.sql
 ```
 
-Enter the import account's password when prompted. The script drops and recreates `bev_date` and `bev_addresses`, so do not rerun it on a populated database unless you intend to delete their data.
+Enter the import account's password when prompted. The script drops and recreates `bev_date` and `bev_addresses`, so do
+not rerun it on a populated database unless you intend to delete their data.
 
 Then, from the same directory, import the converted address file:
 
