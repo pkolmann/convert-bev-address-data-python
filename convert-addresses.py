@@ -574,8 +574,11 @@ if __name__ == '__main__':
         print("There was an error")
         quit()
 
-    output_header_row = ['gemeinde', 'ortschaft', 'plz', 'strasse', 'strassenzusatz', 'hausnrtext', 'hausnummer', 'hausname', 'haus_x', 'haus_y', 'gkz', 'adress_x', 'adress_y', 'subadresse', 'haus_bez', 'adrcd', 'subcd', 'okz', 'strassenname_mehrdeutig', 'hauseigenschaft', 'hausfunktion']
-    if args.sort != None:
+    output_header_row = ['gemeinde', 'ortschaft', 'plz', 'strasse', 'strassenzusatz', 'hausnrtext', 'hausnummer',
+                         'hausname', 'haus_x', 'haus_y', 'gkz', 'adress_x', 'adress_y', 'subadresse', 'haus_bez',
+                         'adrcd', 'subcd', 'okz', 'skz', 'objkz', 'strassenname_mehrdeutig', 'hauseigenschaft', 'hausfunktion'
+                        ]
+    if args.sort is not None:
         for s in args.sort.split(","):
             if s not in output_header_row:
                 print("\n##### ERROR ##### \nSort parameter is not allowed. Use one (or mulitple separated by ',') of %s" % output_header_row)
@@ -699,12 +702,19 @@ if __name__ == '__main__':
                     "adress_y": coords[1],
                     "adrcd": address_id,
                     "okz": okz,
+                    "skz": reader_row["SKZ"],
                     "strassenname_mehrdeutig": streetname_is_ambiguous
                 }
                 addresses[address_id] = address
                 buildings[address_id] = []
                 buildingsFunction[address_id] = {}
-            except KeyError:
+            except KeyError as error:
+                print("##### ERROR ##### \nThe address with ADRCD {} could not be processed. Please check the input files.".format(address_id))
+                print("Row data:")
+                for key, value in reader_row.items():
+                    print("  {}: {}".format(key, value))
+                print(f"KeyError: {error!r}")
+                sys.exit(-1)
                 # ignore incomplete input files
                 pass
     print("OKZ with ambiguous streetnames: ", len([okz for okz in okz_has_ambiguous_streetnames if okz_has_ambiguous_streetnames[okz] == True]))
@@ -746,6 +756,7 @@ if __name__ == '__main__':
                 building_info.append(subaddress)
                 building_info.append(buildingrow["HAUSNRGEBAEUDEBEZ"])
                 building_info.append(buildingrow["SUBCD"])
+                building_info.append(buildingrow["OBJEKTNUMMER"])
                 building_info.append(buildingrow["EIGENSCHAFT"])
                 buildings[address_id].append(building_info)
 
@@ -848,7 +859,8 @@ if __name__ == '__main__':
                 row["subadresse"] = building_info[2]
                 row["haus_bez"] = building_info[3]
                 row["subcd"] = building_info[4]
-                row["hauseigenschaft"] = building_info[5]
+                row["objkz"] = building_info[5]
+                row["hauseigenschaft"] = building_info[6]
                 row["hausfunktion"] = ''
                 if building_info[4] in buildingsFunction[row["adrcd"]]:
                     buildingsFunction[row["adrcd"]][building_info[4]].sort()
