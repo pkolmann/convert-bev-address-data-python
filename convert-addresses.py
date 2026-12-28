@@ -586,7 +586,9 @@ if __name__ == '__main__':
         localityReader = csv.DictReader(open('ORTSCHAFT.csv', 'r', encoding='UTF-8-sig'), delimiter=';', quotechar='"')
     except IOError:
         print(
-            "\n##### ERROR ##### \nThe file 'ORTSCHAFT.csv' was not found. Please download and unpack the BEV Address data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL")
+            "\n##### ERROR ##### \nThe file 'ORTSCHAFT.csv' was not found. Please download and unpack the BEV Address " +
+            "data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL"
+        )
         quit()
     localities = {}
     for localityrow in localityReader:
@@ -596,7 +598,10 @@ if __name__ == '__main__':
     try:
         districtReader = csv.DictReader(open('GEMEINDE.csv', 'r', encoding='UTF-8-sig'), delimiter=';', quotechar='"')
     except IOError:
-        print("\n##### ERROR ##### \nThe file 'GEMEINDE.csv' was not found. Please download and unpack the BEV Address data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL")
+        print(
+            "\n##### ERROR ##### \nThe file 'GEMEINDE.csv' was not found. Please download and unpack the BEV Address " +
+            "data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL"
+        )
         quit()
     districts = {}
     for districtrow in districtReader:
@@ -607,7 +612,10 @@ if __name__ == '__main__':
     try:
         streetReader = csv.DictReader(open('STRASSE.csv', 'r', encoding='UTF-8-sig'), delimiter=';', quotechar='"')
     except IOError:
-        print("\n##### ERROR ##### \nThe file 'STRASSE.csv' was not found. Please download and unpack the BEV Address data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL")
+        print(
+            "\n##### ERROR ##### \nThe file 'STRASSE.csv' was not found. Please download and unpack the BEV Address " +
+            "data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL"
+        )
         quit()
     streets = {}
     gkz_streets = defaultdict(list)
@@ -628,7 +636,10 @@ if __name__ == '__main__':
     try:
         addressReader = csv.DictReader(open('ADRESSE.csv', 'r', encoding='UTF-8-sig'), delimiter=';', quotechar='"')
     except IOError:
-        print("\n##### ERROR ##### \nThe file 'ADRESSE.csv' was not found. Please download and unpack the BEV Address data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL")
+        print(
+            "\n##### ERROR ##### \nThe file 'ADRESSE.csv' was not found. Please download and unpack the BEV Address " +
+            "data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL"
+        )
         quit()
     outputFilename = "bev_addressesEPSG{}.{}".format(args.epsg, args.output_format)
 
@@ -701,7 +712,10 @@ if __name__ == '__main__':
     try:
         buildingReader = csv.DictReader(open('GEBAEUDE.csv', 'r', encoding='UTF-8-sig'), delimiter=';', quotechar='"')
     except IOError:
-        print("\n##### ERROR ##### \nThe file 'GEBAEUDE.csv' was not found. Please download and unpack the BEV Address data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL")
+        print(
+            "\n##### ERROR ##### \nThe file 'GEBAEUDE.csv' was not found. Please download and unpack the BEV Address " +
+            "data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL"
+        )
         quit()
     # get the total file size for status output
     total_buildings = sum(1 for row in open('GEBAEUDE.csv', 'r'))
@@ -738,7 +752,10 @@ if __name__ == '__main__':
     try:
         buildingFunctionReader = csv.DictReader(open('GEBAEUDE_FUNKTION.csv', 'r', encoding='UTF-8-sig'), delimiter=';', quotechar='"')
     except IOError:
-        print("\n##### ERROR ##### \nThe file 'GEBAEUDE_FUNKTION.csv' was not found. Please download and unpack the BEV Address data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL")
+        print(
+            "\n##### ERROR ##### \nThe file 'GEBAEUDE_FUNKTION.csv' was not found. Please download and unpack the " +
+            "BEV Address data from http://www.bev.gv.at/portal/page?_pageid=713,1604469&_dad=portal&_schema=PORTAL"
+        )
         quit()
     # get the total file size for status output
     total_buildingFunctions = sum(1 for row in open('GEBAEUDE_FUNKTION.csv', 'r'))
