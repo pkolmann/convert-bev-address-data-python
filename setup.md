@@ -145,7 +145,15 @@ python3 convert-addresses.py --help
 
 The following commands assume that `bev-reverse-geocoder` is checked out separately and that its import scripts are available.
 
-From the `bev-reverse-geocoder/scripts` directory, import the converted address file:
+On a new installation, first create the tables from the `bev-reverse-geocoder/scripts` directory:
+
+```bash
+sudo -u postgres psql -v ON_ERROR_STOP=1 -f create-tables.sql
+```
+
+Enter the import account's password when prompted. The script drops and recreates `bev_date` and `bev_addresses`, so do not rerun it on a populated database unless you intend to delete their data.
+
+Then, from the same directory, import the converted address file:
 
 ```bash
 python3 import-bev-data.py \
